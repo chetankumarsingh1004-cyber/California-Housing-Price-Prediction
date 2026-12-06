@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>California House Price Predictor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+  <div class="app">
+    <header class="app-header">
+      <h1>🏠 California House Price Predictor</h1>
+      <p>Fill in the details of a block/area below. Hover the <span class="info-dot">i</span> icons for guidance on each field.</p>
+    </header>
+
+    <form id="predict-form" class="card">
+
+      <div class="location-bar">
+        <button type="button" id="use-location-btn">📍 Use my current location</button>
+        <span id="location-status"></span>
+      </div>
+
+      <div class="grid">
+
+        <div class="field">
+          <label for="longitude">
+            Longitude
+            <span class="tooltip" data-tip="East-west location in decimal degrees. California ranges roughly from -124.3 (west coast) to -114.1 (east border). Must be negative.">i</span>
+            <button type="button" class="ask-ai-btn" data-field="longitude" data-question="What should I enter for longitude and how do I find it?">Ask AI</button>
+          </label>
+          <input type="number" step="any" id="longitude" name="longitude" placeholder="e.g. -118.39" required>
+        </div>
+
+        <div class="field">
+          <label for="latitude">
+            Latitude
+            <span class="tooltip" data-tip="North-south location in decimal degrees. California ranges roughly from 32.5 (south) to 42.0 (north).">i</span>
+            <button type="button" class="ask-ai-btn" data-field="latitude" data-question="What should I enter for latitude and how do I find it?">Ask AI</button>
+          </label>
+          <input type="number" step="any" id="latitude" name="latitude" placeholder="e.g. 34.12" required>
+        </div>
+
+        <div class="field">
+          <label for="housing_median_age">
+            Housing Median Age
+            <span class="tooltip" data-tip="Median age (in years) of the houses in that block. Typical range: 1 to 52.">i</span>
+            <button type="button" class="ask-ai-btn" data-field="housing_median_age" data-question="What should I enter for housing_median_age?">Ask AI</button>
+          </label>
+          <input type="number" step="1" min="0" id="housing_median_age" name="housing_median_age" placeholder="e.g. 29" required>
+        </div>
+
+        <div class="field">
+          <label for="total_rooms">
+            Total Rooms
+            <span class="tooltip" data-tip="Total number of rooms across ALL houses in that block (not per house). Typical range: a few hundred to several thousand.">i</span>
+            <button type="button" class="ask-ai-btn" data-field="total_rooms" data-question="What should I enter for total_rooms? Is it per house or for the whole block?">Ask AI</button>
+          </label>
+          <input type="number" step="1" min="0" id="total_rooms" name="total_rooms" placeholder="e.g. 6447" required>
+        </div>
+
+        <div class="field">
+          <label for="total_bedrooms">
+            Total Bedrooms
+            <span class="tooltip" data-tip="Total number of bedrooms across ALL houses in that block. Should be smaller than Total Rooms.">i</span>
+            <button type="button" class="ask-ai-btn" data-field="total_bedrooms" data-question="What should I enter for total_bedrooms?">Ask AI</button>
+          </label>
+          <input type="number" step="1" min="0" id="total_bedrooms" name="total_bedrooms" placeholder="e.g. 1012" required>
+        </div>
+
+        <div class="field">
+          <label for="population">
+            Population
+            <span class="tooltip" data-tip="Total number of people living in that block.">i</span>
+            <button type="button" class="ask-ai-btn" data-field="population" data-question="What should I enter for population, and where can I find this number?">Ask AI</button>
+          </label>
+          <input type="number" step="1" min="0" id="population" name="population" placeholder="e.g. 2184" required>
+          <span class="field-hint" id="population-hint"></span>
+        </div>
+
+        <div class="field">
+          <label for="households">
+            Households
+            <span class="tooltip" data-tip="Total number of households (groups of people occupying one housing unit) in that block. Usually close to, but less than, Population.">i</span>
+            <button type="button" class="ask-ai-btn" data-field="households" data-question="What should I enter for households and how is it different from population?">Ask AI</button>
+          </label>
+          <input type="number" step="1" min="0" id="households" name="households" placeholder="e.g. 960" required>
+          <span class="field-hint" id="households-hint"></span>
+        </div>
+
+        <div class="field">
+          <label for="median_income">
+            Median Income
+            <span class="tooltip" data-tip="Median household income for that block, measured in TENS OF THOUSANDS of US dollars. e.g. enter 8.28 for $82,800.">i</span>
+            <button type="button" class="ask-ai-btn" data-field="median_income" data-question="What should I enter for median_income and what units is it in?">Ask AI</button>
+          </label>
+          <input type="number" step="any" min="0" id="median_income" name="median_income" placeholder="e.g. 8.28 (= $82,800)" required>
+        </div>
+
+        <div class="field">
+          <label for="ocean_proximity">
+            Ocean Proximity
+            <span class="tooltip" data-tip="How close the block is to the ocean/bay. Choose the option that best matches the location.">i</span>
+            <button type="button" class="ask-ai-btn" data-field="ocean_proximity" data-question="How do I decide which ocean_proximity option to pick?">Ask AI</button>
+          </label>
+          <select id="ocean_proximity" name="ocean_proximity" required>
+            <option value="" disabled selected>Select a category...</option>
+            {% for cat in ocean_categories %}
+              <option value="{{ cat }}">{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+      </div>
+
+      <div class="guide-box">
+        <strong>Quick guide:</strong>
+        <ul>
+          <li>Longitude / Latitude: the geographic coordinates of the area (use a map app if unsure).</li>
+          <li>Total Rooms / Total Bedrooms / Population / Households: these are <em>block totals</em>, not per-house values.</li>
+          <li>Median Income is in units of $10,000 (so "8.28" means $82,800).</li>
+          <li>Ocean Proximity: pick the closest matching category from the dropdown.</li>
+        </ul>
+      </div>
+
+      <button type="submit" id="predict-btn">Predict Price</button>
+    </form>
+
+    <div id="result" class="result hidden"></div>
+  </div>
+
+  <!-- Floating AI help widget -->
+  <button id="ai-toggle-btn" title="Ask AI for help filling this form">🤖</button>
+
+  <div id="ai-panel" class="ai-panel hidden">
+    <div class="ai-panel-header">
+      <span>🤖 Ask AI what to fill</span>
+      <button id="ai-close-btn" aria-label="Close">✕</button>
+    </div>
+    <div id="ai-messages" class="ai-messages">
+      <div class="ai-msg ai-msg-bot">Hi! Ask me anything about which value to enter in a field — e.g. "What's median_income?" or click "Ask AI" next to any field.</div>
+    </div>
+    <form id="ai-form" class="ai-input-row">
+      <input type="text" id="ai-input" placeholder="Ask about a field..." autocomplete="off">
+      <button type="submit" id="ai-send-btn">Send</button>
+    </form>
+  </div>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

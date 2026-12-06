@@ -1,0 +1,7 @@
+python
+flask
+numpy 
+pandas 
+matplotlib
+seaborn
+jupyter notebok
