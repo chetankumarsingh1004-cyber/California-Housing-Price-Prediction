@@ -14,6 +14,10 @@ This project uses Machine Learning regression techniques to predict California h
 
 It includes data cleaning, feature engineering, and model training to identify relationships between housing characteristics and property values.
 
+# Demo Link
+Try the demo link - https://california-housing-price-prediction-6zxf.onrender.com
+
+
 # Key Features
 
 - Data Preprocessing: Handles missing values and prepares data for modeling.
